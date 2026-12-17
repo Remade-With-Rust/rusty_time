@@ -397,6 +397,9 @@ pub fn run(opts: &SyncOptions) -> i32 {
     let started = Instant::now();
     let mut driver = SystemClock;
     let mut applied_any = false;
+    // Whether any source has steered yet. Until one has, the clock still holds
+    // whatever it started with.
+    let mut steered_once = false;
 
     let mut stopped = false;
 
@@ -531,10 +534,16 @@ pub fn run(opts: &SyncOptions) -> i32 {
                     // source is rescheduled on the shared poll interval and
                     // otherwise does nothing at all.
                     let Some(step) = (if selected == Some(index) {
+                        steered_once = true;
                         Some(ctl.steer(est, mono_now, leap_pending))
                     } else {
                         sources[index].due =
                             Instant::now() + Duration::from_secs_f64(ctl.poll_interval_s());
+                        if let Some(chosen) = awaited_for_first_steer(selected, index, steered_once)
+                        {
+                            let soon = Instant::now() + ACQUISITION_SPACING;
+                            sources[chosen].due = sources[chosen].due.min(soon);
+                        }
                         None
                     }) else {
                         hold_if_no_majority(
@@ -710,6 +719,26 @@ pub fn run(opts: &SyncOptions) -> i32 {
         return 1;
     }
     0
+}
+
+/// How soon the chosen source is asked again while the clock is still unset.
+/// The same spacing as an `iburst`.
+const ACQUISITION_SPACING: Duration = Duration::from_secs(2);
+
+/// The source to ask again soon, if the first correction is waiting on it.
+///
+/// Only the selected source steers, and only when it is polled. At startup
+/// every source is polled once, and the poll that completes the quorum can
+/// select one that was polled BEFORE it. That source is already booked a full
+/// poll interval ahead, so the clock kept its startup error until then: 64 s
+/// on a router that came back from an hour without power, with a majority
+/// agreed 3 s after its link came up.
+fn awaited_for_first_steer(
+    selected: Option<usize>,
+    polled: usize,
+    steered_once: bool,
+) -> Option<usize> {
+    selected.filter(|&chosen| !steered_once && chosen != polled)
 }
 
 /// Hold the clock at its current commanded rate when the sources do not agree.
@@ -1123,6 +1152,18 @@ fn nonce_value(counter: u64) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_first_correction_does_not_wait_a_whole_poll() {
+        // Source 1 completes the quorum and selects source 0, polled before it.
+        assert_eq!(awaited_for_first_steer(Some(0), 1, false), Some(0));
+        // The selected source was the one polled: it steers now.
+        assert_eq!(awaited_for_first_steer(Some(1), 1, false), None);
+        // No majority: nobody to wait for.
+        assert_eq!(awaited_for_first_steer(None, 1, false), None);
+        // Once something has steered, the normal interval applies.
+        assert_eq!(awaited_for_first_steer(Some(0), 1, true), None);
+    }
 
     #[test]
     fn options_require_a_server() {

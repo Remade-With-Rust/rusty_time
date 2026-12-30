@@ -31,6 +31,7 @@ dependencies = [
  "cfg-if",
  "cipher 0.4.4",
  "cpufeatures 0.2.17",
+ "zeroize",
 ]
 
 [[package]]
@@ -56,6 +57,7 @@ dependencies = [
  "ctr 0.9.2",
  "ghash 0.5.1",
  "subtle",
+ "zeroize",
 ]
 
 [[package]]
@@ -971,6 +973,7 @@ checksum = "f0d8a4362ccb29cb0b265253fb0a2728f592895ee6854fd9bc13f2ffda266ff1"
 dependencies = [
  "opaque-debug",
  "polyval 0.6.2",
+ "zeroize",
 ]
 
 [[package]]
@@ -2034,9 +2037,9 @@ dependencies = [
 
 [[package]]
 name = "rusty_zstd"
-version = "0.4.1"
+version = "0.5.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "145055be9e2940b6b6ad3e5d5bcb09083db51f0112837a89658fd44ca2bf0c40"
+checksum = "2e9cf94fb7e2e488c9280f2565ea5bb2fe215fe5316492d3aeaee21460f27066"
 
 [[package]]
 name = "scopeguard"
@@ -2071,6 +2074,12 @@ dependencies = [
  "subtle",
  "zeroize",
 ]
+
+[[package]]
+name = "self_cell"
+version = "1.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2ab42ca02749e120097e328d91d415325bdf43b1c72c4c8badf37375fe40a813"
 
 [[package]]
 name = "semver"
@@ -2228,11 +2237,10 @@ dependencies = [
 
 [[package]]
 name = "spacedb-access"
-version = "0.7.1"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e854dabccceb1589aa80fe09317b5ae39621637d521c42f460c3e80abd856109"
+checksum = "7f98fd37d9ceb0cdad8b726092ea0b9680bb7446769528db0ef11a1dd7593b27"
 dependencies = [
- "blake3",
  "getrandom 0.3.4",
  "p256 0.13.2",
  "postcard",
@@ -2242,18 +2250,18 @@ dependencies = [
 
 [[package]]
 name = "spacedb-consistency"
-version = "0.7.1"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "27fd130cb60bb047b94dba7a8e0286622e46bb77fded9a59afee0fe65d011a1e"
+checksum = "2e9ed4989c6f8e9ebf8a4be441b1fc99e07822736e46667e4f1fc0bab1004c0a"
 dependencies = [
  "spacedb-crdt",
 ]
 
 [[package]]
 name = "spacedb-crdt"
-version = "0.7.1"
+version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e3d391f89680e8b76da516310a2e33afcd7dd07d0b1def5a6c37c432add2ae5a"
+checksum = "2eaad01a044a3e573edf163b7edec7b745d8a3c9ac41146c5c08f4f05b0147c3"
 dependencies = [
  "getrandom 0.3.4",
  "serde",
@@ -2265,9 +2273,9 @@ dependencies = [
 
 [[package]]
 name = "spacedb-meter"
-version = "0.7.1"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "33e1adcea579e1c7f057768f60837108580e506040f7a68c544de7d46b729062"
+checksum = "4a45e5a1b53649598e7138769ccaeb9d5e1f6d03458c61c35ce5c8ef20fe31e2"
 dependencies = [
  "postcard",
  "serde",
@@ -2276,9 +2284,9 @@ dependencies = [
 
 [[package]]
 name = "spacedb-sdk"
-version = "0.7.1"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb0efd12f279d2face256018f2b36e4d86f9a2187f555413a06fb02431e0a450"
+checksum = "fad605c1a9695d58d89f077effeeafa800692bf995d77b2f1c53cfbca49e1d3f"
 dependencies = [
  "spacedb-access",
  "spacedb-consistency",
@@ -2289,17 +2297,19 @@ dependencies = [
 
 [[package]]
 name = "spacedb-store"
-version = "0.7.1"
+version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d27a2e85739cc7ff86c3b116aa2204bd8dc1d438741828761ee05c0dcd3dfac5"
+checksum = "4a6c2d5f8e6607bbd83a5adaff5ee3e7fd4fd954d345c5564f1324dbd388a7d4"
 dependencies = [
+ "aes 0.8.4",
  "aes-gcm 0.10.3",
- "blake3",
  "getrandom 0.2.17",
+ "ghash 0.5.1",
  "postcard",
  "rand",
  "redb",
  "rusty_zstd",
+ "self_cell",
  "serde",
  "thiserror 1.0.69",
  "zeroize",
